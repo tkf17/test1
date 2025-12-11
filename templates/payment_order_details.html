@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>付款订单详情 - {{ order.order_id }}</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1, h2 {
+            color: #333;
+            border-bottom: 2px solid #ddd;
+            padding-bottom: 10px;
+        }
+        .order-info {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .created-time {
+            color: #666;
+            font-size: 1.1em;
+            margin-bottom: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+        }
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+        td {
+            color: #666;
+        }
+        .total {
+            font-size: 1.2em;
+            color: #333;
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin: 20px 0;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s;
+        }
+        button:first-child {
+            background-color: #4CAF50;
+            color: white;
+        }
+        button:first-child:hover {
+            background-color: #45a049;
+        }
+        button:last-child {
+            background-color: #f44336;
+            color: white;
+        }
+        button:last-child:hover {
+            background-color: #d32f2f;
+        }
+    </style>
+</head>
+<body>
+    <p>创建时间: {{ order.created_at }}</p>
+    <table>
+        <thead>
+            <tr>
+                <th>商品名称</th>
+                <th>价格</th>
+                <th>数量</th>
+                <th>小计</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in order_items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.price }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>{{ item.price * item.quantity }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <h2>订单总额: {{ total }}</h2>
+    
+    <button onclick="confirmPayment('{{ order.order_id }}')">确认付款</button>
+    <button onclick="cancelPayment('{{ order.order_id }}')">取消付款</button>
+    <script>
+        function handlePaymentResponse(response) {
+            if (response.status === 'success') {
+                alert(response.message);
+                window.location.href = response.redirect_url;
+            } else {
+                alert(response.message);
+            }
+        }
+
+        function confirmPayment(orderId) {
+            fetch('/confirm_payment/' + orderId, {
+                method: 'POST'
+            })
+           .then(response => response.json())
+           .then(data => handlePaymentResponse(data));
+        }
+
+        function cancelPayment(orderId) {
+            fetch('/cancel_payment/' + orderId, {
+                method: 'POST'
+            })
+           .then(response => response.json())
+           .then(data => handlePaymentResponse(data));
+        }
+    </script>
+</body>
+</html>
